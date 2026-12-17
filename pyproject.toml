@@ -32,6 +32,7 @@ dependencies = [
 [project.optional-dependencies]
 zmq = ["pyzmq"]
 kafka = ["bluesky-kafka"]
+stomp = ["bluesky-stomp>=0.2.0"]
 
 [dependency-groups]
 dev = [
@@ -56,6 +57,7 @@ dev = [
   # For testing dispatchers.
   "pyzmq",
   "bluesky-kafka",
+  "bluesky-stomp>=0.2.0",
 ]
 
 [project.urls]
