@@ -5,33 +5,46 @@
 #   docker run IMAGE bluesky_nexus.dispatchers.kafka /data <brokers> <group> <topic>
 #   docker run IMAGE bluesky_nexus.dispatchers.stomp /data <stomp_host> <stomp_port>
 
-# The build stage installs the project into a venv.
-FROM ghcr.io/diamondlightsource/ubuntu-devcontainer:resolute AS build
+# The devcontainer should use the developer target and run as root with podman
+# or docker with user namespaces.
+FROM ghcr.io/diamondlightsource/ubuntu-devcontainer:resolute AS developer
 
+# Add any system dependencies for the developer/build environment here
+RUN apt-get update -y && apt-get install -y --no-install-recommends \
+    graphviz \
+    && apt-get dist-clean
+
+# The build stage installs the context into the venv
+FROM developer AS build
+
+# Change the working directory to the `app` directory
+# and copy in the project
 WORKDIR /app
-# .git is copied too: setuptools_scm needs it to compute the package version.
 COPY . /app
+RUN chmod o+wrX .
 
-# Install python in a known location so it can be copied into the runtime image.
+# Tell uv sync to install python in a known location so we can copy it out later
 ENV UV_PYTHON_INSTALL_DIR=/python
 
-# Sync the project (non-editable) with all dispatcher extras, without dev dependencies.
+# Sync the project without its dev dependencies
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-editable --no-dev --extra zmq --extra kafka --extra stomp --managed-python
 
-# The runtime stage only contains python and the built venv.
+
+# The runtime stage copies the built venv into a runtime container
 FROM ubuntu:resolute AS runtime
 
+# Copy the python installation from the build stage
 COPY --from=build /python /python
+
+# Copy the environment, but not the source code
 COPY --from=build /app/.venv /app/.venv
+ENV PATH=/app/.venv/bin:$PATH
+
+
 # Readable by any uid, so k8s can run the pod as the uid that should own the data.
 RUN chmod -R o+rX /app /python
 
-ENV PATH=/app/.venv/bin:$PATH \
-    # Flush log lines immediately so they show up in `kubectl logs`.
-    PYTHONUNBUFFERED=1 \
-    # HDF5 file locking fails on many network filesystems (NFS/GPFS PVCs).
-    HDF5_USE_FILE_LOCKING=FALSE
 
 # Default output directory; mount a volume here.
 RUN mkdir -p /data && chown 1000:1000 /data
