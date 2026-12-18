@@ -16,7 +16,7 @@ This class should be subclassed by other callbacks defining their own [`process_
 
 [`bluesky_nexus.HdfWriterCallback`](#bluesky_nexus.callbacks.HdfWriterCallback) is one callback subclassing [`BaseCallback`](#bluesky_nexus.callbacks.BaseCallback) which dumps the generated nexus structure into hdf5 files. On initialization it takes the argument `output_root_directory: Path = Path(".")` as the directory to dump to. One file is generated per run.
 
-This package contains convenient `__main__` entrypoints over zmq and kafka.
+This package contains convenient `__main__` entrypoints over zmq, kafka and stomp.
 
 To start with kafka, ensure `bluesky_nexus[kafka]` has been installed and run 
 
@@ -42,6 +42,20 @@ with the following positional arguments:
   - `root_output_directory` - Root directory for NeXus files.
   - `zmq_ip` - ZeroMQ publisher IP.
   - `zmq_port` - ZeroMQ publisher port.
+
+To start with STOMP (e.g. RabbitMQ or ActiveMQ, as used by [blueapi](https://github.com/DiamondLightSource/blueapi)), ensure `bluesky_nexus[stomp]` has been installed and run
+
+``` bash
+$ python -m bluesky_nexus.dispatchers.stomp
+```
+
+with the following positional arguments:
+
+  - `root_output_directory` - Root directory for NeXus files.
+  - `stomp_host` - STOMP broker host.
+  - `stomp_port` - STOMP broker port (e.g. 61613).
+
+The topic defaults to blueapi's `public.worker.event` and can be changed with `--topic`. Each message must be a JSON object containing the bluesky document's `name` and `doc`, as in blueapi's data events, any other messages on the topic are ignored. If the broker requires authentication, set `BLUESKY_NEXUS_STOMP_USERNAME` and `BLUESKY_NEXUS_STOMP_PASSWORD`.
 
 ## Example Callback
 

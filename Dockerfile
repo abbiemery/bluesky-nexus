@@ -3,6 +3,7 @@
 # The writer is selected by the module passed as arguments, e.g.
 #   docker run IMAGE bluesky_nexus.dispatchers.zmq  /data <zmq_ip> <zmq_port>
 #   docker run IMAGE bluesky_nexus.dispatchers.kafka /data <brokers> <group> <topic>
+#   docker run IMAGE bluesky_nexus.dispatchers.stomp /data <stomp_host> <stomp_port>
 
 # The build stage installs the project into a venv.
 FROM ghcr.io/diamondlightsource/ubuntu-devcontainer:resolute AS build
@@ -14,9 +15,9 @@ COPY . /app
 # Install python in a known location so it can be copied into the runtime image.
 ENV UV_PYTHON_INSTALL_DIR=/python
 
-# Sync the project (non-editable) with both dispatcher extras, without dev dependencies.
+# Sync the project (non-editable) with all dispatcher extras, without dev dependencies.
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-editable --no-dev --extra zmq --extra kafka --managed-python
+    uv sync --locked --no-editable --no-dev --extra zmq --extra kafka --extra stomp --managed-python
 
 # The runtime stage only contains python and the built venv.
 FROM ubuntu:resolute AS runtime
