@@ -14,6 +14,7 @@ RUN apt-get update -y && apt-get install -y --no-install-recommends \
     graphviz \
     && apt-get dist-clean
 
+
 # The build stage installs the context into the venv
 FROM developer AS build
 
@@ -41,14 +42,11 @@ COPY --from=build /python /python
 COPY --from=build /app/.venv /app/.venv
 ENV PATH=/app/.venv/bin:$PATH
 
-
 # Readable by any uid, so k8s can run the pod as the uid that should own the data.
 RUN chmod -R o+rX /app /python
 
-
 # Default output directory; mount a volume here.
 RUN mkdir -p /data && chown 1000:1000 /data
-WORKDIR /data
 
 USER 1000
 
