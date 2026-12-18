@@ -11,6 +11,7 @@ What            | Where
 :---:           | :---:
 Source          | <https://github.com/bluesky/bluesky-nexus>
 PyPI            | `pip install bluesky-nexus`
+Docker          | `docker run ghcr.io/bluesky/bluesky-nexus:latest`
 Documentation   | <https://bluesky.github.io/bluesky-nexus>
 Releases        | <https://github.com/bluesky/bluesky-nexus/releases>
 
