@@ -1,0 +1,102 @@
+# Default values for bluesky-nexus.
+replicaCount: 1
+
+image:
+  # -- Container image to run
+  repository: ghcr.io/abbiemery/bluesky-nexus
+  # -- Image pull policy
+  pullPolicy: Always
+  # -- Overrides the image tag whose default is the chart appVersion
+  tag: ""
+
+# -- Secrets for pulling an image from a private registry
+imagePullSecrets: []
+# -- Override the chart name
+nameOverride: ""
+# -- Override the full resource name
+fullnameOverride: ""
+
+# -- Annotations to add to the pod
+podAnnotations: {}
+# -- Labels to add to the pod
+podLabels: {}
+
+# -- Pod security context. Set fsGroup so the pod can write to the output volume.
+podSecurityContext: {}
+  # fsGroup: 1000
+
+# -- Container security context. runAsUser/runAsGroup should be the uid/gid that should own the written files.
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+
+
+# -- Compute resources for the writer container
+resources:
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+# -- Log level of the writer
+logLevel: INFO
+
+# -- Which dispatcher to run. Only `stomp` is configured by this chart; for `zmq` or `kafka` set `args`.
+dispatcher: stomp
+
+stomp:
+  # -- STOMP broker host, e.g. the RabbitMQ that blueapi publishes to
+  host: rabbitmq
+  # -- STOMP broker port
+  port: 61613
+  # -- Topic to subscribe to (blueapi publishes documents to public.worker.event)
+  topic: public.worker.event
+
+
+# -- Directory inside the container that NeXus files are written to
+outputDirectory: /tmp/nxs-output # app default
+
+persistence:
+  # -- Mount a PersistentVolumeClaim at `outputDirectory`. If disabled, mount your own volume with `volumes`/`volumeMounts` or files are lost on restart.
+  enabled: false
+  # -- Use an existing PVC instead of creating one
+  existingClaim: ""
+  # -- Storage class for the created PVC ("" uses the cluster default)
+  storageClass: ""
+  # -- Access modes for the created PVC
+  accessModes:
+    - ReadWriteOnce
+  # -- Size of the created PVC
+  size: 10Gi
+
+# -- Override the container args entirely, e.g. to run the zmq or kafka dispatcher
+args: []
+# - kafka
+# - /tmp/nxs-output
+# - broker:9092
+# - my-group
+# - my-topic
+
+# -- Additional environment variables for the container
+extraEnvVars: []
+
+# -- Additional volumes, e.g. a hostPath for the beamline data directory
+volumes: []
+#  - name: data
+#    hostPath:
+#      path: /dls/i22/data
+#      type: Directory
+
+# -- Additional volumeMounts. Mount over `outputDirectory` to write files there.
+volumeMounts: []
+#  - name: data
+#    mountPath: /tmp/nxs-output
+
+# -- Node selector for the pod
+nodeSelector: {}
+# -- Tolerations for the pod
+tolerations: []
+# -- Affinity for the pod
+affinity: {}

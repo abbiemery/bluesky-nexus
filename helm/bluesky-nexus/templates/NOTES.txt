@@ -1,0 +1,12 @@
+bluesky-nexus is writing NeXus files to {{ .Values.outputDirectory }}
+{{- if eq .Values.dispatcher "stomp" }}
+from STOMP topic {{ .Values.stomp.topic }} on {{ .Values.stomp.host }}:{{ .Values.stomp.port }}.
+{{- end }}
+
+Follow the logs with:
+  kubectl logs -f --namespace {{ .Release.Namespace }} deployment/{{ include "bluesky-nexus.fullname" . }}
+{{- if not (or .Values.persistence.enabled .Values.volumeMounts) }}
+
+WARNING: no volume is mounted at {{ .Values.outputDirectory }}; files will be lost when the pod restarts.
+Set persistence.enabled=true or add volumes/volumeMounts.
+{{- end }}
