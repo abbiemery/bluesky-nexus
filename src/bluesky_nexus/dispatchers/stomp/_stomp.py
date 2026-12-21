@@ -67,7 +67,7 @@ def run_stomp_dispatcher(
 
     Parameters
     ----------
-    root_output_directory : Path
+    root_output_directory : pathlib.Path
         The root directory that the nexus writer should write files to.
     stomp_host : str
         Host name of the STOMP broker.

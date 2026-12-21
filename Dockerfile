@@ -1,9 +1,9 @@
 # Image for running the bluesky-nexus HDF5 writer as a service.
 #
 # The writer is selected by the module passed as arguments, e.g.
-#   docker run IMAGE bluesky_nexus.dispatchers.zmq  /data <zmq_ip> <zmq_port>
-#   docker run IMAGE bluesky_nexus.dispatchers.kafka /data <brokers> <group> <topic>
-#   docker run IMAGE bluesky_nexus.dispatchers.stomp /data <stomp_host> <stomp_port>
+#   docker run IMAGE zmq  /data <zmq_ip> <zmq_port>
+#   docker run IMAGE kafka /data <brokers> <group> <topic>
+#   docker run IMAGE stomp /data <stomp_host> <stomp_port>
 
 # The devcontainer should use the developer target and run as root with podman
 # or docker with user namespaces.
@@ -50,5 +50,5 @@ RUN mkdir -p /data && chown 1000:1000 /data
 
 USER 1000
 
-ENTRYPOINT ["python", "-m"]
-CMD ["bluesky_nexus.dispatchers.zmq", "--help"]
+ENTRYPOINT ["bluesky-nexus"]
+CMD ["--help"]

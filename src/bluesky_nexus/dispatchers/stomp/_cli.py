@@ -9,7 +9,7 @@ import argparse
 import os
 from pathlib import Path
 
-from bluesky_nexus.logger import LOGGER, setup_logging
+from bluesky_nexus.logger import LOGGER
 
 from ._stomp import DEFAULT_STOMP_TOPIC, run_stomp_dispatcher
 
@@ -25,60 +25,46 @@ def validate_port(port: str | int) -> int:
     return parsed_port
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """Define top-level arguments for the STOMP entrypoint."""
-    parser = argparse.ArgumentParser(
-        description="Bluesky NeXus writer STOMP service entry point.",
-        epilog=(
-            f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set."
-        ),
+def add_cli_args(parser: argparse.ArgumentParser) -> None:
+    """Add STOMP dispatcher args to a ArgumentParser."""
+
+    parser.epilog = (
+        f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set."
     )
 
-    parser.add_argument(
-        "--log-level",
-        default="INFO",
-        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        help="Console log level.",
-    )
     parser.add_argument(
         "--topic",
         default=DEFAULT_STOMP_TOPIC,
         help=f"STOMP topic to subscribe to (default: {DEFAULT_STOMP_TOPIC}, as used by blueapi).",
     )
+
     parser.add_argument(
         "root_output_directory",
         type=Path,
         help="Root directory for NeXus files.",
     )
+
     parser.add_argument(
         "stomp_host",
         type=str,
         help="STOMP broker host.",
     )
+
     parser.add_argument(
         "stomp_port",
         type=validate_port,
         help="STOMP broker port (e.g. 61613).",
     )
-    return parser
 
 
-def main() -> None:
-    """Run the CLI entry point for ``python -m bluesky_nexus.dispatchers.stomp``."""
-    parser = build_parser()
-    args = parser.parse_args()
-
-    setup_logging(level=args.log_level)
+def run(ns: argparse.Namespace) -> None:
+    """Run the STOMP dispatcher from parsed CLI args."""
     LOGGER.info("Starting STOMP dispatcher.")
     run_stomp_dispatcher(
-        args.root_output_directory,
-        args.stomp_host,
-        args.stomp_port,
-        args.topic,
+        ns.root_output_directory,
+        ns.stomp_host,
+        ns.stomp_port,
+        ns.topic,
         username=os.environ.get(USERNAME_ENV_VAR),
         password=os.environ.get(PASSWORD_ENV_VAR),
     )
-
-
-if __name__ == "__main__":
-    main()

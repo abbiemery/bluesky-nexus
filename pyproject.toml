@@ -29,6 +29,9 @@ dependencies = [
   "defusedxml",
 ]
 
+[project.scripts]
+bluesky-nexus = "bluesky_nexus.__main__:main"
+
 [project.optional-dependencies]
 zmq = ["pyzmq"]
 kafka = ["bluesky-kafka"]
