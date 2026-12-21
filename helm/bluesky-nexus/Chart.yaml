@@ -1,7 +1,7 @@
 apiVersion: v2
 name: bluesky-nexus
-home: https://github.com/bluesky/bluesky-nexus
-description: A Helm chart deploying a service that writes NeXus files from bluesky documents (e.g. from blueapi)
+home: https://github.com/abbiemery/bluesky-nexus
+description: A Helm chart to test deploying the bluesky-nexus writer
 type: application
 
 # Both versions are overwritten from the git tag when the chart is packaged in CI.
