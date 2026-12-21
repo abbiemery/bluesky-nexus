@@ -12,6 +12,7 @@ The root output directory, broker host and port are given with the
 
 import argparse
 import os
+from collections.abc import Mapping
 from pathlib import Path
 
 from bluesky_nexus.logger import LOGGER
@@ -33,8 +34,19 @@ def validate_port(port: str | int) -> int:
     return parsed_port
 
 
-def add_cli_args(parser: argparse.ArgumentParser) -> None:
-    """Add STOMP dispatcher args to a ArgumentParser."""
+def add_cli_args(parser: argparse.ArgumentParser, env: Mapping[str, str] | None = None) -> None:
+    """Add STOMP dispatcher args to a ArgumentParser.
+
+    Parameters
+    ----------
+    parser : argparse.ArgumentParser
+        Parser to add the arguments to.
+    env : Mapping[str, str] | None
+        Environment to read defaults and broker credentials from. Defaults to
+        ``os.environ``.
+    """
+    if env is None:
+        env = os.environ
 
     parser.epilog = (
         f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set. "
@@ -47,11 +59,13 @@ def add_cli_args(parser: argparse.ArgumentParser) -> None:
         help=f"STOMP topic to subscribe to (default: {DEFAULT_STOMP_TOPIC}, as used by blueapi).",
     )
 
+    # Each option is only required on the command line if its env var is unset.
     parser.add_argument(
         "--output-dir",
         dest="root_output_directory",
         metavar="DIR",
-        default=os.environ.get(ROOT_OUTPUT_DIRECTORY_ENV_VAR),
+        default=env.get(ROOT_OUTPUT_DIRECTORY_ENV_VAR),
+        required=ROOT_OUTPUT_DIRECTORY_ENV_VAR not in env,
         type=Path,
         help=f"Root directory for NeXus files (default: ${ROOT_OUTPUT_DIRECTORY_ENV_VAR}).",
     )
@@ -60,7 +74,8 @@ def add_cli_args(parser: argparse.ArgumentParser) -> None:
         "--host",
         dest="stomp_host",
         metavar="HOST",
-        default=os.environ.get(HOST_ENV_VAR),
+        default=env.get(HOST_ENV_VAR),
+        required=HOST_ENV_VAR not in env,
         type=str,
         help=f"STOMP broker host (default: ${HOST_ENV_VAR}).",
     )
@@ -69,30 +84,24 @@ def add_cli_args(parser: argparse.ArgumentParser) -> None:
         "--port",
         dest="stomp_port",
         metavar="PORT",
-        default=os.environ.get(PORT_ENV_VAR),
+        default=env.get(PORT_ENV_VAR),
+        required=PORT_ENV_VAR not in env,
         type=validate_port,
         help=f"STOMP broker port, e.g. 61613 (default: ${PORT_ENV_VAR}).",
     )
 
+    # Credentials are never accepted as options, so they don't appear in the process arguments.
+    parser.set_defaults(username=env.get(USERNAME_ENV_VAR), password=env.get(PASSWORD_ENV_VAR))
+
 
 def run(ns: argparse.Namespace) -> None:
     """Run the STOMP dispatcher from parsed CLI args."""
-    if ns.root_output_directory is None:
-        raise SystemExit(
-            "A root output directory is required: pass --output-dir or set "
-            f"${ROOT_OUTPUT_DIRECTORY_ENV_VAR}."
-        )
-    if ns.stomp_host is None or ns.stomp_port is None:
-        raise SystemExit(
-            "A STOMP host and port are required: pass --host and --port or set "
-            f"${HOST_ENV_VAR} and ${PORT_ENV_VAR}."
-        )
     LOGGER.info("Starting STOMP dispatcher.")
     run_stomp_dispatcher(
         ns.root_output_directory,
         ns.stomp_host,
         ns.stomp_port,
         ns.topic,
-        username=os.environ.get(USERNAME_ENV_VAR),
-        password=os.environ.get(PASSWORD_ENV_VAR),
+        username=ns.username,
+        password=ns.password,
     )
