@@ -58,6 +58,7 @@ def add_cli_args(parser: argparse.ArgumentParser) -> None:
 
 
 def run(ns: argparse.Namespace) -> None:
+    """Run the STOMP dispatcher from parsed CLI args."""
     LOGGER.info("Starting STOMP dispatcher.")
     run_stomp_dispatcher(
         ns.root_output_directory,

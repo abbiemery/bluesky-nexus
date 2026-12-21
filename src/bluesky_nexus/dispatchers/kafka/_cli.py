@@ -37,5 +37,6 @@ def add_cli_args(parser: argparse.ArgumentParser) -> None:
 
 
 def run(ns: argparse.Namespace) -> None:
+    """Run the Kafka dispatcher from parsed CLI args."""
     LOGGER.info("Starting kafka dispatcher.")
     run_kafka_dispatcher(ns.root_output_directory, ns.kafka_brokers, ns.kafka_group, ns.kafka_topic)
