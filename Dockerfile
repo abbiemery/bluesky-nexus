@@ -1,11 +1,10 @@
 # Image for running the bluesky-nexus HDF5 writer as a service.
 #
 # The writer is selected by the module passed as arguments, e.g.
-#   docker run IMAGE zmq  /data <zmq_ip> <zmq_port>
-#   docker run IMAGE kafka /data <brokers> <group> <topic>
-#   docker run IMAGE stomp --output-dir /data --host <stomp_host> --port <stomp_port>
-#     (or set BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY, BLUESKY_NEXUS_STOMP_HOST and
-#     BLUESKY_NEXUS_STOMP_PORT with -e)
+#   docker run IMAGE zmq  /tmp <zmq_ip> <zmq_port>
+#   docker run IMAGE kafka /tmp <brokers> <group> <topic>
+#   docker run IMAGE stomp --output-dir /tmp --host <stomp_host> --port <stomp_port>
+#     (or set BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY, _HOST and _PORT with -e)
 
 # The devcontainer should use the developer target and run as root with podman
 # or docker with user namespaces.
@@ -46,11 +45,6 @@ ENV PATH=/app/.venv/bin:$PATH
 
 # Readable by any uid, so k8s can run the pod as the uid that should own the data.
 RUN chmod -R o+rX /app /python
-
-# Default output directory; mount a volume here.
-RUN mkdir -p /data && chown 1000:1000 /data
-
-USER 1000
 
 ENTRYPOINT ["bluesky-nexus"]
 CMD ["--help"]
