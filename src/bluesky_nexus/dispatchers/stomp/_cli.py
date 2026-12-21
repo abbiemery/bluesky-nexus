@@ -7,8 +7,8 @@ they don't appear in the process arguments.
 The root output directory, broker host and port are given with the
 ``--output-dir``, ``--host`` and ``--port`` options or, if omitted, read from
 ``BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY``, ``BLUESKY_NEXUS_STOMP_HOST`` and
-``BLUESKY_NEXUS_STOMP_PORT``. The output directory defaults to ``/tmp`` if
-neither is given.
+``BLUESKY_NEXUS_STOMP_PORT``. The output directory defaults to ``/tmp/nxs-output``
+if neither is given, and is created if it doesn't exist.
 """
 
 import argparse
@@ -25,7 +25,7 @@ STOMP_PASSWORD_ENV_VAR = "BLUESKY_NEXUS_STOMP_PASSWORD"
 STOMP_HOST_ENV_VAR = "BLUESKY_NEXUS_STOMP_HOST"
 STOMP_PORT_ENV_VAR = "BLUESKY_NEXUS_STOMP_PORT"
 ROOT_OUTPUT_DIRECTORY_ENV_VAR = "BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY"
-DEFAULT_ROOT_OUTPUT_DIRECTORY = Path("/tmp")
+DEFAULT_ROOT_OUTPUT_DIRECTORY = Path("/tmp/nxs-output")
 
 
 def validate_port(port: str | int) -> int:
@@ -105,6 +105,7 @@ def add_cli_args(parser: argparse.ArgumentParser, env: Mapping[str, str] | None 
 def run(ns: argparse.Namespace) -> None:
     """Run the STOMP dispatcher from parsed CLI args."""
     LOGGER.info("Starting STOMP dispatcher.")
+    ns.root_output_directory.mkdir(parents=True, exist_ok=True)
     run_stomp_dispatcher(
         ns.root_output_directory,
         ns.stomp_host,
