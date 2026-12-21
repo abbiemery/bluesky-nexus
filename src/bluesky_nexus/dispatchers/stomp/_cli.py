@@ -7,7 +7,8 @@ they don't appear in the process arguments.
 The root output directory, broker host and port are given with the
 ``--output-dir``, ``--host`` and ``--port`` options or, if omitted, read from
 ``BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY``, ``BLUESKY_NEXUS_STOMP_HOST`` and
-``BLUESKY_NEXUS_STOMP_PORT``.
+``BLUESKY_NEXUS_STOMP_PORT``. The output directory defaults to ``/tmp`` if
+neither is given.
 """
 
 import argparse
@@ -24,6 +25,7 @@ STOMP_PASSWORD_ENV_VAR = "BLUESKY_NEXUS_STOMP_PASSWORD"
 STOMP_HOST_ENV_VAR = "BLUESKY_NEXUS_STOMP_HOST"
 STOMP_PORT_ENV_VAR = "BLUESKY_NEXUS_STOMP_PORT"
 ROOT_OUTPUT_DIRECTORY_ENV_VAR = "BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY"
+DEFAULT_ROOT_OUTPUT_DIRECTORY = Path("/tmp")
 
 
 def validate_port(port: str | int) -> int:
@@ -60,16 +62,19 @@ def add_cli_args(parser: argparse.ArgumentParser, env: Mapping[str, str] | None 
         help=f"STOMP topic to subscribe to (default: {DEFAULT_STOMP_TOPIC}, as used by blueapi).",
     )
 
-    # Each option is only required on the command line if its env var is unset.
     parser.add_argument(
         "--output-dir",
         dest="root_output_directory",
         metavar="DIR",
-        default=env.get(ROOT_OUTPUT_DIRECTORY_ENV_VAR),
-        required=ROOT_OUTPUT_DIRECTORY_ENV_VAR not in env,
+        default=env.get(ROOT_OUTPUT_DIRECTORY_ENV_VAR, DEFAULT_ROOT_OUTPUT_DIRECTORY),
         type=Path,
-        help=f"Root directory for NeXus files (default: ${ROOT_OUTPUT_DIRECTORY_ENV_VAR}).",
+        help=(
+            f"Root directory for NeXus files "
+            f"(default: ${ROOT_OUTPUT_DIRECTORY_ENV_VAR}, or {DEFAULT_ROOT_OUTPUT_DIRECTORY})."
+        ),
     )
+
+    # Host and port are only required on the command line if their env var is unset.
 
     parser.add_argument(
         "--host",
