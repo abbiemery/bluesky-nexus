@@ -37,6 +37,7 @@ jobs:
       contents: read
       packages: write
 
+  # Comment out to avoid publishing to pypi on release
   # docs:
   #   uses: ./.github/workflows/_docs.yml
   #   permissions:
