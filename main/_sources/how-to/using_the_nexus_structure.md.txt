@@ -62,7 +62,7 @@ $ bluesky-nexus stomp --output-dir /data --host localhost --port 61613
 
 with the following options, each of which can instead be set with an environment variable:
 
-  - `--output-dir` (`BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY`) - Root directory for NeXus files.
+  - `--output-dir` (`BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY`) - Root directory for NeXus files.
   - `--host` (`BLUESKY_NEXUS_STOMP_HOST`) - STOMP broker host.
   - `--port` (`BLUESKY_NEXUS_STOMP_PORT`) - STOMP broker port (e.g. 61613).
 
