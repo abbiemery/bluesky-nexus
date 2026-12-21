@@ -37,24 +37,24 @@ jobs:
       contents: read
       packages: write
 
-  docs:
-    uses: ./.github/workflows/_docs.yml
-    permissions:
-      contents: write
+  # docs:
+  #   uses: ./.github/workflows/_docs.yml
+  #   permissions:
+  #     contents: write
 
-  dist:
-    uses: ./.github/workflows/_dist.yml
+  # dist:
+  #   uses: ./.github/workflows/_dist.yml
   
-  pypi:
-    needs: [dist, test]
-    if: github.ref_type == 'tag'
-    uses: ./.github/workflows/_pypi.yml
-    permissions:
-      id-token: write
+  # pypi:
+  #   needs: [dist, test]
+  #   if: github.ref_type == 'tag'
+  #   uses: ./.github/workflows/_pypi.yml
+  #   permissions:
+  #     id-token: write
   
-  release:
-    needs: [dist, test, docs]
-    if: github.ref_type == 'tag'
-    uses: ./.github/workflows/_release.yml
-    permissions:
-      contents: write
+  # release:
+  #   needs: [dist, test, docs]
+  #   if: github.ref_type == 'tag'
+  #   uses: ./.github/workflows/_release.yml
+  #   permissions:
+  #     contents: write
