@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bluesky_nexus.dispatchers.stomp._cli &#8212; bluesky-nexus 0.1.dev482+ga9ba7c2f3 documentation</title>
+    <title>bluesky_nexus.dispatchers.stomp._cli &#8212; bluesky-nexus 0.1.dev483+g882ab0e96 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=c455672e"></script>
+    <script src="../../../../_static/documentation_options.js?v=a936d32d"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -459,7 +459,8 @@
 <span class="sd">The root output directory, broker host and port are given with the</span>
 <span class="sd">``--output-dir``, ``--host`` and ``--port`` options or, if omitted, read from</span>
 <span class="sd">``BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY``, ``BLUESKY_NEXUS_STOMP_HOST`` and</span>
-<span class="sd">``BLUESKY_NEXUS_STOMP_PORT``.</span>
+<span class="sd">``BLUESKY_NEXUS_STOMP_PORT``. The output directory defaults to ``/tmp/nxs-output``</span>
+<span class="sd">if neither is given, and is created if it doesn't exist.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
@@ -476,6 +477,7 @@
 <span class="n">STOMP_HOST_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_HOST"</span>
 <span class="n">STOMP_PORT_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_PORT"</span>
 <span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY"</span>
+<span class="n">DEFAULT_ROOT_OUTPUT_DIRECTORY</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"/tmp/nxs-output"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">validate_port</span><span class="p">(</span><span class="n">port</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -514,16 +516,19 @@
         <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"STOMP topic to subscribe to (default: </span><span class="si">{</span><span class="n">DEFAULT_STOMP_TOPIC</span><span class="si">}</span><span class="s2">, as used by blueapi)."</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="c1"># Each option is only required on the command line if its env var is unset.</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"--output-dir"</span><span class="p">,</span>
         <span class="n">dest</span><span class="o">=</span><span class="s2">"root_output_directory"</span><span class="p">,</span>
         <span class="n">metavar</span><span class="o">=</span><span class="s2">"DIR"</span><span class="p">,</span>
-        <span class="n">default</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span><span class="p">),</span>
-        <span class="n">required</span><span class="o">=</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">env</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span><span class="p">,</span> <span class="n">DEFAULT_ROOT_OUTPUT_DIRECTORY</span><span class="p">),</span>
         <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Root directory for NeXus files (default: $</span><span class="si">{</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"Root directory for NeXus files "</span>
+            <span class="sa">f</span><span class="s2">"(default: $</span><span class="si">{</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span><span class="si">}</span><span class="s2">, or </span><span class="si">{</span><span class="n">DEFAULT_ROOT_OUTPUT_DIRECTORY</span><span class="si">}</span><span class="s2">)."</span>
+        <span class="p">),</span>
     <span class="p">)</span>
+
+    <span class="c1"># Host and port are only required on the command line if their env var is unset.</span>
 
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
         <span class="s2">"--host"</span><span class="p">,</span>
@@ -557,6 +562,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">ns</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Run the STOMP dispatcher from parsed CLI args."""</span>
     <span class="n">LOGGER</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Starting STOMP dispatcher."</span><span class="p">)</span>
+    <span class="n">ns</span><span class="o">.</span><span class="n">root_output_directory</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">run_stomp_dispatcher</span><span class="p">(</span>
         <span class="n">ns</span><span class="o">.</span><span class="n">root_output_directory</span><span class="p">,</span>
         <span class="n">ns</span><span class="o">.</span><span class="n">stomp_host</span><span class="p">,</span>
