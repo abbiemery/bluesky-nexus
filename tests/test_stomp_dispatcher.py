@@ -120,6 +120,11 @@ def test_cli_mixes_options_and_env_vars() -> None:
     assert ns.stomp_port == 61613
 
 
+def test_cli_output_dir_defaults_to_tmp() -> None:
+    ns = _parse_cli("--host", "broker", "--port", "61613")
+    assert ns.root_output_directory == Path("/tmp")
+
+
 @pytest.mark.parametrize("port", ["0", "65536", "not-a-port"])
 def test_cli_rejects_invalid_port_env_var(port: str) -> None:
     with pytest.raises(SystemExit):
@@ -134,7 +139,7 @@ def test_cli_rejects_invalid_port_option(port: str) -> None:
 
 @pytest.mark.parametrize(
     ("missing_env_var", "option"),
-    [(DIR_ENV, "--output-dir"), (HOST_ENV, "--host"), (PORT_ENV, "--port")],
+    [(HOST_ENV, "--host"), (PORT_ENV, "--port")],
 )
 def test_cli_requires_each_value_from_option_or_env_var(
     capsys: pytest.CaptureFixture[str], missing_env_var: str, option: str
