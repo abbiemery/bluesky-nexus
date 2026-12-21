@@ -3,7 +3,8 @@
 # The writer is selected by the module passed as arguments, e.g.
 #   docker run IMAGE zmq  /data <zmq_ip> <zmq_port>
 #   docker run IMAGE kafka /data <brokers> <group> <topic>
-#   docker run IMAGE stomp /data <stomp_host> <stomp_port>
+#   docker run IMAGE stomp --output-dir /data --host <stomp_host> --port <stomp_port>
+#     (or set BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY, _HOST and _PORT with -e)
 
 # The devcontainer should use the developer target and run as root with podman
 # or docker with user namespaces.

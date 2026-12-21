@@ -57,14 +57,16 @@ with the following positional arguments:
 To start with STOMP (e.g. RabbitMQ or ActiveMQ, as used by [blueapi](https://github.com/DiamondLightSource/blueapi)), ensure `bluesky_nexus[stomp]` has been installed and run
 
 ``` bash
-$ bluesky-nexus stomp
+$ bluesky-nexus stomp --output-dir /data --host localhost --port 61613
 ```
 
-with the following positional arguments:
+with the following options, each of which can instead be set with an environment variable:
 
-  - `root_output_directory` - Root directory for NeXus files.
-  - `stomp_host` - STOMP broker host.
-  - `stomp_port` - STOMP broker port (e.g. 61613).
+  - `--output-dir` (`BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY`) - Root directory for NeXus files.
+  - `--host` (`BLUESKY_NEXUS_STOMP_HOST`) - STOMP broker host.
+  - `--port` (`BLUESKY_NEXUS_STOMP_PORT`) - STOMP broker port (e.g. 61613).
+
+All three are required, either as an option or an environment variable, and an option takes precedence over its environment variable.
 
 The topic defaults to blueapi's `public.worker.event` and can be changed with `--topic`, given after the subcommand (`bluesky-nexus stomp --topic my.topic ...`). Each message must be a JSON object containing the bluesky document's `name` and `doc`, as in blueapi's data events, any other messages on the topic are ignored. If the broker requires authentication, set `BLUESKY_NEXUS_STOMP_USERNAME` and `BLUESKY_NEXUS_STOMP_PASSWORD`.
 
