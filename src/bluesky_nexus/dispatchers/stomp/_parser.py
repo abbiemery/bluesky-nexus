@@ -9,7 +9,7 @@ import argparse
 import os
 from pathlib import Path
 
-from bluesky_nexus.logger import LOGGER, setup_logging
+from bluesky_nexus.logger import LOGGER
 
 from ._stomp import DEFAULT_STOMP_TOPIC, run_stomp_dispatcher
 
@@ -25,20 +25,13 @@ def validate_port(port: str | int) -> int:
     return parsed_port
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_stomp_parser() -> argparse.ArgumentParser:
     """Define top-level arguments for the STOMP entrypoint."""
     parser = argparse.ArgumentParser(
         description="Bluesky NeXus writer STOMP service entry point.",
         epilog=(
             f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set."
         ),
-    )
-
-    parser.add_argument(
-        "--log-level",
-        default="INFO",
-        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        help="Console log level.",
     )
     parser.add_argument(
         "--topic",
@@ -65,10 +58,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     """Run the CLI entry point for ``python -m bluesky_nexus.dispatchers.stomp``."""
-    parser = build_parser()
+    parser = build_stomp_parser()
     args = parser.parse_args()
 
-    setup_logging(level=args.log_level)
     LOGGER.info("Starting STOMP dispatcher.")
     run_stomp_dispatcher(
         args.root_output_directory,

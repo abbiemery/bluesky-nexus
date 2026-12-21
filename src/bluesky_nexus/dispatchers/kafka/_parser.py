@@ -3,21 +3,14 @@
 import argparse
 from pathlib import Path
 
-from bluesky_nexus.logger import LOGGER, setup_logging
+from bluesky_nexus.logger import LOGGER
 
 from ._kafka import run_kafka_dispatcher
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_kafka_parser() -> argparse.ArgumentParser:
     """Define top-level arguments for kafka entrypoint."""
     parser = argparse.ArgumentParser(description="Bluesky NeXus writer kafka service entry point.")
-
-    parser.add_argument(
-        "--log-level",
-        default="INFO",
-        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        help="Console log level.",
-    )
 
     parser.add_argument(
         "root_output_directory",
@@ -47,10 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     """Run the CLI entry point for ``python -m bluesky_nexus``."""
-    parser = build_parser()
+    parser = build_kafka_parser()
     args = parser.parse_args()
 
-    setup_logging(level=args.log_level)
     LOGGER.info("Starting kafka dispatcher.")
     # Kafka consumer groups usually have a default, often "default" or "group1".
     run_kafka_dispatcher(

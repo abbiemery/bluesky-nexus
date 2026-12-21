@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from bluesky_nexus.logger import LOGGER, setup_logging
+from bluesky_nexus.logger import LOGGER
 
 from ._zmq import run_zmq_dispatcher
 
@@ -19,16 +19,9 @@ def validate_port(port: str | int) -> int:
 # ---------------------------------------------------------------------------
 # Top-level parser
 # ---------------------------------------------------------------------------
-def build_parser() -> argparse.ArgumentParser:
+def build_zmq_parser() -> argparse.ArgumentParser:
     """Define top-level arguments for zmq entrypoint."""
     parser = argparse.ArgumentParser(description="Bluesky NeXus writer service entry point.")
-
-    parser.add_argument(
-        "--log-level",
-        default="INFO",
-        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"],
-        help="Console log level.",
-    )
 
     parser.add_argument(
         "root_output_directory",
@@ -52,10 +45,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     """Run the CLI entry point for ``python -m bluesky_nexus``."""
-    parser = build_parser()
+    parser = build_zmq_parser()
     args = parser.parse_args()
 
-    setup_logging(level=args.log_level)
     LOGGER.info("Starting zmq dispatcher.")
     run_zmq_dispatcher(args.root_output_directory, args.zmq_ip, args.zmq_port)
 
