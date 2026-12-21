@@ -1,0 +1,25 @@
+``bluesky_nexus.dispatchers.zmq``
+=================================
+        
+        
+        
+
+.. automodule:: bluesky_nexus.dispatchers.zmq
+    :members:
+
+    
+    
+    
+
+    
+    
+    .. rubric:: Members
+
+    .. autosummary::
+        :nosignatures:
+    
+        add_cli_args
+        run
+        run_zmq_dispatcher
+    
+    

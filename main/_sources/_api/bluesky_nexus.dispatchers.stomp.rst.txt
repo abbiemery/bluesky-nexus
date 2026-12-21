@@ -1,0 +1,27 @@
+``bluesky_nexus.dispatchers.stomp``
+===================================
+        
+        
+        
+        
+
+.. automodule:: bluesky_nexus.dispatchers.stomp
+    :members:
+
+    
+    
+    
+
+    
+    
+    .. rubric:: Members
+
+    .. autosummary::
+        :nosignatures:
+    
+        add_cli_args
+        run
+        make_document_listener
+        run_stomp_dispatcher
+    
+    
