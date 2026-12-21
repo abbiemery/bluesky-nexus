@@ -3,8 +3,4 @@
 from ._cli import add_cli_args, run
 from ._zmq import run_zmq_dispatcher
 
-__all__ = [
-    "add_cli_args",
-    "run",
-    "run_zmq_dispatcher"
-    ]
+__all__ = ["add_cli_args", "run", "run_zmq_dispatcher"]

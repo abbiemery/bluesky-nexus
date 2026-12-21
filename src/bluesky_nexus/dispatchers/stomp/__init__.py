@@ -8,5 +8,5 @@ __all__ = [
     "run",
     "DEFAULT_STOMP_TOPIC",
     "make_document_listener",
-    "run_stomp_dispatcher"
-    ]
+    "run_stomp_dispatcher",
+]

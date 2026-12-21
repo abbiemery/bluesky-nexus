@@ -12,17 +12,20 @@ DISPATCHERS = {
     "stomp": (stomp, "Subscribe to a STOMP broker (e.g. blueapi)."),
 }
 
+
 def build_parser() -> ArgumentParser:
     parser = ArgumentParser(description="Bluesky NeXus writer service.")
     parser.add_argument("-v", "--version", action="version", version=__version__)
-    parser.add_argument("--log-level", default="INFO",
-                        choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"])
+    parser.add_argument(
+        "--log-level", default="INFO", choices=["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+    )
     sub = parser.add_subparsers(dest="dispatcher", required=True, metavar="DISPATCHER")
     for name, (module, help_) in DISPATCHERS.items():
         p = sub.add_parser(name, help=help_, description=help_)
         module.add_cli_args(p)
         p.set_defaults(func=module.run)
     return parser
+
 
 def main(args: Sequence[str] | None = None) -> None:
     ns = build_parser().parse_args(args)
@@ -32,4 +35,3 @@ def main(args: Sequence[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
-
