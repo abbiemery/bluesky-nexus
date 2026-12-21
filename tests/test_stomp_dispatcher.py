@@ -80,8 +80,8 @@ def test_run_stomp_dispatcher_requires_username_and_password_together(tmpdir: Pa
 
 
 DIR_ENV = _cli.ROOT_OUTPUT_DIRECTORY_ENV_VAR
-HOST_ENV = _cli.HOST_ENV_VAR
-PORT_ENV = _cli.PORT_ENV_VAR
+HOST_ENV = _cli.STOMP_HOST_ENV_VAR
+PORT_ENV = _cli.STOMP_PORT_ENV_VAR
 FULL_ENV = {DIR_ENV: "/env-data", HOST_ENV: "env-broker", PORT_ENV: "61614"}
 FULL_ARGS = ("--output-dir", "/data", "--host", "broker", "--port", "61613")
 
@@ -147,7 +147,8 @@ def test_cli_requires_each_value_from_option_or_env_var(
 
 def test_cli_reads_credentials_from_env_vars() -> None:
     ns = _parse_cli(
-        *FULL_ARGS, env={_cli.USERNAME_ENV_VAR: "user", _cli.PASSWORD_ENV_VAR: "secret"}
+        *FULL_ARGS,
+        env={_cli.STOMP_USERNAME_ENV_VAR: "user", _cli.STOMP_PASSWORD_ENV_VAR: "secret"},
     )
     assert (ns.username, ns.password) == ("user", "secret")
 
