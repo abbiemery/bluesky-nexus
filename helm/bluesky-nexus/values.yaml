@@ -1,5 +1,4 @@
 # Default values for bluesky-nexus.
-replicaCount: 1
 
 image:
   # -- Container image to run
@@ -53,6 +52,10 @@ stomp:
   port: 61613
   # -- Topic to subscribe to (blueapi publishes documents to public.worker.event)
   topic: public.worker.event
+  # -- Broker username (optional). Stored as plain text in the Deployment.
+  username: ""
+  # -- Broker password (optional). Stored as plain text in the Deployment.
+  password: ""
 
 
 # -- Directory inside the container that NeXus files are written to

@@ -56,17 +56,13 @@ spec:
               value: {{ .Values.stomp.host | quote }}
             - name: BLUESKY_NEXUS_STOMP_PORT
               value: {{ .Values.stomp.port | quote }}
-            {{- with .Values.stomp.auth.existingSecret }}
+            {{- with .Values.stomp.username }}
             - name: BLUESKY_NEXUS_STOMP_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: {{ . }}
-                  key: {{ $.Values.stomp.auth.usernameKey }}
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.stomp.password }}
             - name: BLUESKY_NEXUS_STOMP_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: {{ . }}
-                  key: {{ $.Values.stomp.auth.passwordKey }}
+              value: {{ . | quote }}
             {{- end }}
             {{- with .Values.extraEnvVars }}
             {{- toYaml . | nindent 12 }}
