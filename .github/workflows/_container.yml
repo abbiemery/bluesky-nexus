@@ -81,7 +81,7 @@ jobs:
         run: helm lint --strict helm/bluesky-nexus
 
       - name: Render chart
-        run: helm template test helm/bluesky-nexus --set persistence.enabled=true --set stomp.auth.existingSecret=creds
+        run: helm template test helm/bluesky-nexus --set persistence.enabled=true --set stomp.username=user --set stomp.password=password
 
       - name: Package and push chart
         if: inputs.publish && github.ref_type == 'tag'
