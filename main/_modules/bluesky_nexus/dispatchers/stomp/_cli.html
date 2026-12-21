@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>bluesky_nexus.dispatchers.stomp._cli &#8212; bluesky-nexus 0.1.dev480+gad7e90899 documentation</title>
+    <title>bluesky_nexus.dispatchers.stomp._cli &#8212; bluesky-nexus 0.1.dev481+g2b0a2dd31 documentation</title>
   
   
   
@@ -39,7 +39,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=18bd87630a240e9c25be" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=18bd87630a240e9c25be" />
 
-    <script src="../../../../_static/documentation_options.js?v=97d512a5"></script>
+    <script src="../../../../_static/documentation_options.js?v=7a9740fc"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -455,10 +455,16 @@
 <span class="sd">Broker credentials, if required, are read from the environment variables</span>
 <span class="sd">``BLUESKY_NEXUS_STOMP_USERNAME`` and ``BLUESKY_NEXUS_STOMP_PASSWORD`` so that</span>
 <span class="sd">they don't appear in the process arguments.</span>
+
+<span class="sd">The root output directory, broker host and port are given with the</span>
+<span class="sd">``--output-dir``, ``--host`` and ``--port`` options or, if omitted, read from</span>
+<span class="sd">``BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY``, ``BLUESKY_NEXUS_STOMP_HOST`` and</span>
+<span class="sd">``BLUESKY_NEXUS_STOMP_PORT``.</span>
 <span class="sd">"""</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Mapping</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">bluesky_nexus.logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">LOGGER</span>
@@ -467,6 +473,9 @@
 
 <span class="n">USERNAME_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_USERNAME"</span>
 <span class="n">PASSWORD_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_PASSWORD"</span>
+<span class="n">HOST_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_HOST"</span>
+<span class="n">PORT_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_PORT"</span>
+<span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span> <span class="o">=</span> <span class="s2">"BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY"</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">validate_port</span><span class="p">(</span><span class="n">port</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
@@ -479,11 +488,23 @@
 
 <div class="viewcode-block" id="add_cli_args">
 <a class="viewcode-back" href="../../../../_api/bluesky_nexus.dispatchers.stomp.html#bluesky_nexus.dispatchers.stomp.add_cli_args">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">add_cli_args</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Add STOMP dispatcher args to a ArgumentParser."""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">add_cli_args</span><span class="p">(</span><span class="n">parser</span><span class="p">:</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">,</span> <span class="n">env</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Add STOMP dispatcher args to a ArgumentParser.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    parser : argparse.ArgumentParser</span>
+<span class="sd">        Parser to add the arguments to.</span>
+<span class="sd">    env : Mapping[str, str] | None</span>
+<span class="sd">        Environment to read defaults and broker credentials from. Defaults to</span>
+<span class="sd">        ``os.environ``.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">env</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">env</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span>
 
     <span class="n">parser</span><span class="o">.</span><span class="n">epilog</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="sa">f</span><span class="s2">"Broker credentials are read from $</span><span class="si">{</span><span class="n">USERNAME_ENV_VAR</span><span class="si">}</span><span class="s2"> and $</span><span class="si">{</span><span class="n">PASSWORD_ENV_VAR</span><span class="si">}</span><span class="s2">, if set."</span>
+        <span class="sa">f</span><span class="s2">"Broker credentials are read from $</span><span class="si">{</span><span class="n">USERNAME_ENV_VAR</span><span class="si">}</span><span class="s2"> and $</span><span class="si">{</span><span class="n">PASSWORD_ENV_VAR</span><span class="si">}</span><span class="s2">, if set. "</span>
+        <span class="s2">"Options given on the command line take precedence over environment variables."</span>
     <span class="p">)</span>
 
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
@@ -492,23 +513,39 @@
         <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"STOMP topic to subscribe to (default: </span><span class="si">{</span><span class="n">DEFAULT_STOMP_TOPIC</span><span class="si">}</span><span class="s2">, as used by blueapi)."</span><span class="p">,</span>
     <span class="p">)</span>
 
+    <span class="c1"># Each option is only required on the command line if its env var is unset.</span>
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">"root_output_directory"</span><span class="p">,</span>
+        <span class="s2">"--output-dir"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"root_output_directory"</span><span class="p">,</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"DIR"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span><span class="p">),</span>
+        <span class="n">required</span><span class="o">=</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">env</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"Root directory for NeXus files."</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Root directory for NeXus files (default: $</span><span class="si">{</span><span class="n">ROOT_OUTPUT_DIRECTORY_ENV_VAR</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">"stomp_host"</span><span class="p">,</span>
+        <span class="s2">"--host"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"stomp_host"</span><span class="p">,</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"HOST"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">HOST_ENV_VAR</span><span class="p">),</span>
+        <span class="n">required</span><span class="o">=</span><span class="n">HOST_ENV_VAR</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">env</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="nb">str</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"STOMP broker host."</span><span class="p">,</span>
+        <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"STOMP broker host (default: $</span><span class="si">{</span><span class="n">HOST_ENV_VAR</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span>
-        <span class="s2">"stomp_port"</span><span class="p">,</span>
+        <span class="s2">"--port"</span><span class="p">,</span>
+        <span class="n">dest</span><span class="o">=</span><span class="s2">"stomp_port"</span><span class="p">,</span>
+        <span class="n">metavar</span><span class="o">=</span><span class="s2">"PORT"</span><span class="p">,</span>
+        <span class="n">default</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">PORT_ENV_VAR</span><span class="p">),</span>
+        <span class="n">required</span><span class="o">=</span><span class="n">PORT_ENV_VAR</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">env</span><span class="p">,</span>
         <span class="nb">type</span><span class="o">=</span><span class="n">validate_port</span><span class="p">,</span>
-        <span class="n">help</span><span class="o">=</span><span class="s2">"STOMP broker port (e.g. 61613)."</span><span class="p">,</span>
-    <span class="p">)</span></div>
+        <span class="n">help</span><span class="o">=</span><span class="sa">f</span><span class="s2">"STOMP broker port, e.g. 61613 (default: $</span><span class="si">{</span><span class="n">PORT_ENV_VAR</span><span class="si">}</span><span class="s2">)."</span><span class="p">,</span>
+    <span class="p">)</span>
+
+    <span class="c1"># Credentials are never accepted as options, so they don't appear in the process arguments.</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">set_defaults</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">USERNAME_ENV_VAR</span><span class="p">),</span> <span class="n">password</span><span class="o">=</span><span class="n">env</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">PASSWORD_ENV_VAR</span><span class="p">))</span></div>
 
 
 
@@ -522,8 +559,8 @@
         <span class="n">ns</span><span class="o">.</span><span class="n">stomp_host</span><span class="p">,</span>
         <span class="n">ns</span><span class="o">.</span><span class="n">stomp_port</span><span class="p">,</span>
         <span class="n">ns</span><span class="o">.</span><span class="n">topic</span><span class="p">,</span>
-        <span class="n">username</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">USERNAME_ENV_VAR</span><span class="p">),</span>
-        <span class="n">password</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">PASSWORD_ENV_VAR</span><span class="p">),</span>
+        <span class="n">username</span><span class="o">=</span><span class="n">ns</span><span class="o">.</span><span class="n">username</span><span class="p">,</span>
+        <span class="n">password</span><span class="o">=</span><span class="n">ns</span><span class="o">.</span><span class="n">password</span><span class="p">,</span>
     <span class="p">)</span></div>
 
 </pre></div>
