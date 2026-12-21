@@ -6,7 +6,7 @@ they don't appear in the process arguments.
 
 The root output directory, broker host and port are given with the
 ``--output-dir``, ``--host`` and ``--port`` options or, if omitted, read from
-``BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY``, ``BLUESKY_NEXUS_STOMP_HOST`` and
+``BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY``, ``BLUESKY_NEXUS_STOMP_HOST`` and
 ``BLUESKY_NEXUS_STOMP_PORT``.
 """
 
@@ -19,11 +19,11 @@ from bluesky_nexus.logger import LOGGER
 
 from ._stomp import DEFAULT_STOMP_TOPIC, run_stomp_dispatcher
 
-USERNAME_ENV_VAR = "BLUESKY_NEXUS_STOMP_USERNAME"
-PASSWORD_ENV_VAR = "BLUESKY_NEXUS_STOMP_PASSWORD"
-HOST_ENV_VAR = "BLUESKY_NEXUS_STOMP_HOST"
-PORT_ENV_VAR = "BLUESKY_NEXUS_STOMP_PORT"
-ROOT_OUTPUT_DIRECTORY_ENV_VAR = "BLUESKY_NEXUS_STOMP_ROOT_OUTPUT_DIRECTORY"
+STOMP_USERNAME_ENV_VAR = "BLUESKY_NEXUS_STOMP_USERNAME"
+STOMP_PASSWORD_ENV_VAR = "BLUESKY_NEXUS_STOMP_PASSWORD"
+STOMP_HOST_ENV_VAR = "BLUESKY_NEXUS_STOMP_HOST"
+STOMP_PORT_ENV_VAR = "BLUESKY_NEXUS_STOMP_PORT"
+ROOT_OUTPUT_DIRECTORY_ENV_VAR = "BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY"
 
 
 def validate_port(port: str | int) -> int:
@@ -49,7 +49,8 @@ def add_cli_args(parser: argparse.ArgumentParser, env: Mapping[str, str] | None 
         env = os.environ
 
     parser.epilog = (
-        f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set. "
+        f"Broker credentials are read from ${STOMP_USERNAME_ENV_VAR} and "
+        f"${STOMP_PASSWORD_ENV_VAR}, if set. "
         "Options given on the command line take precedence over environment variables."
     )
 
@@ -74,24 +75,26 @@ def add_cli_args(parser: argparse.ArgumentParser, env: Mapping[str, str] | None 
         "--host",
         dest="stomp_host",
         metavar="HOST",
-        default=env.get(HOST_ENV_VAR),
-        required=HOST_ENV_VAR not in env,
+        default=env.get(STOMP_HOST_ENV_VAR),
+        required=STOMP_HOST_ENV_VAR not in env,
         type=str,
-        help=f"STOMP broker host (default: ${HOST_ENV_VAR}).",
+        help=f"STOMP broker host (default: ${STOMP_HOST_ENV_VAR}).",
     )
 
     parser.add_argument(
         "--port",
         dest="stomp_port",
         metavar="PORT",
-        default=env.get(PORT_ENV_VAR),
-        required=PORT_ENV_VAR not in env,
+        default=env.get(STOMP_PORT_ENV_VAR),
+        required=STOMP_PORT_ENV_VAR not in env,
         type=validate_port,
-        help=f"STOMP broker port, e.g. 61613 (default: ${PORT_ENV_VAR}).",
+        help=f"STOMP broker port, e.g. 61613 (default: ${STOMP_PORT_ENV_VAR}).",
     )
 
     # Credentials are never accepted as options, so they don't appear in the process arguments.
-    parser.set_defaults(username=env.get(USERNAME_ENV_VAR), password=env.get(PASSWORD_ENV_VAR))
+    parser.set_defaults(
+        username=env.get(STOMP_USERNAME_ENV_VAR), password=env.get(STOMP_PASSWORD_ENV_VAR)
+    )
 
 
 def run(ns: argparse.Namespace) -> None:
