@@ -50,5 +50,5 @@ RUN mkdir -p /data && chown 1000:1000 /data
 
 USER 1000
 
-ENTRYPOINT ["python", "-m", "bluesky_nexus"]
+ENTRYPOINT ["bluesky-nexus"]
 CMD ["--help"]

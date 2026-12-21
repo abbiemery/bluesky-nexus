@@ -16,10 +16,10 @@ This class should be subclassed by other callbacks defining their own [`process_
 
 [`bluesky_nexus.HdfWriterCallback`](#bluesky_nexus.callbacks.HdfWriterCallback) is one callback subclassing [`BaseCallback`](#bluesky_nexus.callbacks.BaseCallback) which dumps the generated nexus structure into hdf5 files. On initialization it takes the argument `output_root_directory: Path = Path(".")` as the directory to dump to. One file is generated per run.
 
-This package contains a command-line entrypoint, `python -m bluesky_nexus`, which runs the writer as a service over zmq, kafka or stomp. The dispatcher is chosen with a subcommand:
+This package contains a command-line entrypoint, `bluesky-nexus`, which runs the writer as a service over zmq, kafka or stomp. The dispatcher is chosen with a subcommand:
 
 ``` bash
-$ python -m bluesky_nexus [--log-level LEVEL] {zmq,kafka,stomp} ...
+$ bluesky-nexus [--log-level LEVEL] {zmq,kafka,stomp} ...
 ```
 
 Options that apply to every dispatcher go *before* the subcommand:
@@ -27,12 +27,12 @@ Options that apply to every dispatcher go *before* the subcommand:
   - `--log-level` - Console log level, one of `DEBUG`, `INFO`, `WARNING`, `ERROR` or `CRITICAL` (default: `INFO`).
   - `-v`, `--version` - Print the package version and exit.
 
-For example, `python -m bluesky_nexus --log-level DEBUG zmq ...`. Run `python -m bluesky_nexus <dispatcher> --help` to see the arguments for a specific dispatcher.
+For example, `bluesky-nexus --log-level DEBUG zmq ...`. Run `bluesky-nexus <dispatcher> --help` to see the arguments for a specific dispatcher.
 
 To start with kafka, ensure `bluesky_nexus[kafka]` has been installed and run 
 
 ``` bash
-$ python -m bluesky_nexus kafka
+$ bluesky-nexus kafka
 ```
 
 with the following positional arguments:
@@ -45,7 +45,7 @@ with the following positional arguments:
 To start with zmq, ensure `bluesky_nexus[zmq]` has been installed and run 
 
 ``` bash
-$ python -m bluesky_nexus zmq
+$ bluesky-nexus zmq
 ```
 
 with the following positional arguments:
@@ -57,7 +57,7 @@ with the following positional arguments:
 To start with STOMP (e.g. RabbitMQ or ActiveMQ, as used by [blueapi](https://github.com/DiamondLightSource/blueapi)), ensure `bluesky_nexus[stomp]` has been installed and run
 
 ``` bash
-$ python -m bluesky_nexus stomp
+$ bluesky-nexus stomp
 ```
 
 with the following positional arguments:
@@ -66,7 +66,7 @@ with the following positional arguments:
   - `stomp_host` - STOMP broker host.
   - `stomp_port` - STOMP broker port (e.g. 61613).
 
-The topic defaults to blueapi's `public.worker.event` and can be changed with `--topic`, given after the subcommand (`python -m bluesky_nexus stomp --topic my.topic ...`). Each message must be a JSON object containing the bluesky document's `name` and `doc`, as in blueapi's data events, any other messages on the topic are ignored. If the broker requires authentication, set `BLUESKY_NEXUS_STOMP_USERNAME` and `BLUESKY_NEXUS_STOMP_PASSWORD`.
+The topic defaults to blueapi's `public.worker.event` and can be changed with `--topic`, given after the subcommand (`bluesky-nexus stomp --topic my.topic ...`). Each message must be a JSON object containing the bluesky document's `name` and `doc`, as in blueapi's data events, any other messages on the topic are ignored. If the broker requires authentication, set `BLUESKY_NEXUS_STOMP_USERNAME` and `BLUESKY_NEXUS_STOMP_PASSWORD`.
 
 ## Example Callback
 
