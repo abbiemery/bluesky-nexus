@@ -48,7 +48,7 @@ dev = [
   "ruff",
   "sphinx-autobuild",
   "sphinx-copybutton",
-  "sphinx-design",
+  "sphinx-design>=0.8.0",
   "tox-uv",
   "types-mock",
 
