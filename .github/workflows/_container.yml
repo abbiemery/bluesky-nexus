@@ -74,8 +74,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install helm
-        uses: azure/setup-helm@v4
+      - name: install helm
+        uses: Azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+        id: install
 
       - name: Lint chart
         run: helm lint --strict helm/bluesky-nexus
