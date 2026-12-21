@@ -16,12 +16,8 @@ def validate_port(port: str | int) -> int:
     return parsed_port
 
 
-# ---------------------------------------------------------------------------
-# Top-level parser
-# ---------------------------------------------------------------------------
-def build_zmq_parser() -> argparse.ArgumentParser:
-    """Define top-level arguments for zmq entrypoint."""
-    parser = argparse.ArgumentParser(description="Bluesky NeXus writer service entry point.")
+def add_cli_args(parser: argparse.ArgumentParser) -> None:
+    """Add ZMQ dispatcher args to a ArgumentParser."""
 
     parser.add_argument(
         "root_output_directory",
@@ -40,17 +36,9 @@ def build_zmq_parser() -> argparse.ArgumentParser:
         type=validate_port,
         help="ZeroMQ publisher port.",
     )
-    return parser
 
 
-def main() -> None:
-    """Run the CLI entry point for ``python -m bluesky_nexus``."""
-    parser = build_zmq_parser()
-    args = parser.parse_args()
-
+def run(ns: argparse.Namespace) -> None:
     LOGGER.info("Starting zmq dispatcher.")
-    run_zmq_dispatcher(args.root_output_directory, args.zmq_ip, args.zmq_port)
+    run_zmq_dispatcher(ns.root_output_directory, ns.zmq_ip, ns.zmq_port)
 
-
-if __name__ == "__main__":
-    main()
