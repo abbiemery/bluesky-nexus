@@ -29,7 +29,7 @@ jobs:
 
   container:
     needs: test
-    if: always()
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/_container.yml
     with:
       publish: ${{ needs.test.result == 'success' }}
@@ -37,6 +37,7 @@ jobs:
       contents: read
       packages: write
 
+  # Comment out to avoid publishing to pypi on release
   # docs:
   #   uses: ./.github/workflows/_docs.yml
   #   permissions:

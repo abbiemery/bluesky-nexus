@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "bluesky-nexus.fullname" . }}
+  labels:
+    {{- include "bluesky-nexus.labels" . | nindent 4 }}
+spec:
+  # Always one replica: each replica would receive every document and write duplicate files.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "bluesky-nexus.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "bluesky-nexus.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          args:
+            {{- if .Values.args }}
+            {{- toYaml .Values.args | nindent 12 }}
+            {{- else }}
+            - --log-level
+            - {{ .Values.logLevel | quote }}
+            - {{ .Values.dispatcher | quote }}
+            {{- if eq .Values.dispatcher "stomp" }}
+            - --topic
+            - {{ .Values.stomp.topic | quote }}
+            {{- end }}
+            {{- end }}
+          env:
+            - name: BLUESKY_NEXUS_ROOT_OUTPUT_DIRECTORY
+              value: {{ .Values.outputDirectory | quote }}
+            - name: BLUESKY_NEXUS_STOMP_HOST
+              value: {{ .Values.stomp.host | quote }}
+            - name: BLUESKY_NEXUS_STOMP_PORT
+              value: {{ .Values.stomp.port | quote }}
+            {{- with .Values.stomp.username }}
+            - name: BLUESKY_NEXUS_STOMP_USERNAME
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.stomp.password }}
+            - name: BLUESKY_NEXUS_STOMP_PASSWORD
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with .Values.extraEnvVars }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            {{- if .Values.persistence.enabled }}
+            - name: output
+              mountPath: {{ .Values.outputDirectory }}
+            {{- end }}
+            {{- with .Values.volumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+      volumes:
+        {{- if .Values.persistence.enabled }}
+        - name: output
+          persistentVolumeClaim:
+            claimName: {{ include "bluesky-nexus.claimName" . }}
+        {{- end }}
+        {{- with .Values.volumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

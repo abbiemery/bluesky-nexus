@@ -1,0 +1,9 @@
+apiVersion: v2
+name: bluesky-nexus
+home: https://github.com/abbiemery/bluesky-nexus
+description: A Helm chart to test deploying the bluesky-nexus writer
+type: application
+
+# Both versions are overwritten from the git tag when the chart is packaged in CI.
+version: 0.1.0
+appVersion: "0.1.0"
