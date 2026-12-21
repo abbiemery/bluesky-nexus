@@ -8,15 +8,15 @@ from bluesky_nexus.logger import LOGGER
 from ._kafka import run_kafka_dispatcher
 
 
-def build_kafka_parser() -> argparse.ArgumentParser:
-    """Define top-level arguments for kafka entrypoint."""
-    parser = argparse.ArgumentParser(description="Bluesky NeXus writer kafka service entry point.")
+def add_cli_args(parser: argparse.ArgumentParser) -> None:
+    """Add Kafka dispatcher args to a ArgumentParser."""
 
     parser.add_argument(
         "root_output_directory",
         type=Path,
         help="Root directory for NeXus files.",
     )
+
     parser.add_argument(
         "kafka_brokers",
         type=str,
@@ -35,20 +35,9 @@ def build_kafka_parser() -> argparse.ArgumentParser:
         help="Kafka topic to subscribe to (e.g. bluesky.documents)",
     )
 
-    return parser
 
-
-def main() -> None:
-    """Run the CLI entry point for ``python -m bluesky_nexus``."""
-    parser = build_kafka_parser()
-    args = parser.parse_args()
-
+def run(ns: argparse.Namespace) -> None:
     LOGGER.info("Starting kafka dispatcher.")
-    # Kafka consumer groups usually have a default, often "default" or "group1".
     run_kafka_dispatcher(
-        args.root_output_directory, args.kafka_brokers, args.kafka_group, args.kafka_topic
+        ns.root_output_directory, ns.kafka_brokers, ns.kafka_group, ns.kafka_topic
     )
-
-
-if __name__ == "__main__":
-    main()
