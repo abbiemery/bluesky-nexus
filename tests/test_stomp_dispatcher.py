@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +13,7 @@ from bluesky_stomp.serdes import (
 from ophyd_async.sim import SimPointDetector
 
 from bluesky_nexus.callbacks import HdfWriterCallback
-from bluesky_nexus.dispatchers.stomp import make_document_listener, run_stomp_dispatcher
+from bluesky_nexus.dispatchers.stomp import _cli, make_document_listener, run_stomp_dispatcher
 
 from . import load_only_generated_nexus_file
 
@@ -76,3 +77,81 @@ def test_documents_in_blueapi_data_events_are_written_to_nexus(tmpdir: Path) -> 
 def test_run_stomp_dispatcher_requires_username_and_password_together(tmpdir: Path) -> None:
     with pytest.raises(ValueError, match="username and password"):
         run_stomp_dispatcher(tmpdir, "localhost", 61613, username="only-a-user")
+
+
+DIR_ENV = _cli.ROOT_OUTPUT_DIRECTORY_ENV_VAR
+HOST_ENV = _cli.HOST_ENV_VAR
+PORT_ENV = _cli.PORT_ENV_VAR
+FULL_ENV = {DIR_ENV: "/env-data", HOST_ENV: "env-broker", PORT_ENV: "61614"}
+FULL_ARGS = ("--output-dir", "/data", "--host", "broker", "--port", "61613")
+
+
+def _parse_cli(*args: str, env: dict[str, str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    _cli.add_cli_args(parser, env={} if env is None else env)
+    return parser.parse_args(args)
+
+
+def test_cli_reads_options() -> None:
+    ns = _parse_cli(*FULL_ARGS)
+    assert ns.root_output_directory == Path("/data")
+    assert ns.stomp_host == "broker"
+    assert ns.stomp_port == 61613
+
+
+def test_cli_falls_back_to_env_vars() -> None:
+    ns = _parse_cli(env=FULL_ENV)
+    assert ns.root_output_directory == Path("/env-data")
+    assert ns.stomp_host == "env-broker"
+    assert ns.stomp_port == 61614
+
+
+def test_cli_options_override_env_vars() -> None:
+    ns = _parse_cli(*FULL_ARGS, env=FULL_ENV)
+    assert ns.root_output_directory == Path("/data")
+    assert ns.stomp_host == "broker"
+    assert ns.stomp_port == 61613
+
+
+def test_cli_mixes_options_and_env_vars() -> None:
+    ns = _parse_cli("--host", "broker", "--port", "61613", env={DIR_ENV: "/env-data"})
+    assert ns.root_output_directory == Path("/env-data")
+    assert ns.stomp_host == "broker"
+    assert ns.stomp_port == 61613
+
+
+@pytest.mark.parametrize("port", ["0", "65536", "not-a-port"])
+def test_cli_rejects_invalid_port_env_var(port: str) -> None:
+    with pytest.raises(SystemExit):
+        _parse_cli(env={**FULL_ENV, PORT_ENV: port})
+
+
+@pytest.mark.parametrize("port", ["0", "65536", "not-a-port"])
+def test_cli_rejects_invalid_port_option(port: str) -> None:
+    with pytest.raises(SystemExit):
+        _parse_cli("--port", port, env=FULL_ENV)
+
+
+@pytest.mark.parametrize(
+    ("missing_env_var", "option"),
+    [(DIR_ENV, "--output-dir"), (HOST_ENV, "--host"), (PORT_ENV, "--port")],
+)
+def test_cli_requires_each_value_from_option_or_env_var(
+    capsys: pytest.CaptureFixture[str], missing_env_var: str, option: str
+) -> None:
+    env = {k: v for k, v in FULL_ENV.items() if k != missing_env_var}
+    with pytest.raises(SystemExit):
+        _parse_cli(env=env)
+    assert option in capsys.readouterr().err
+
+
+def test_cli_reads_credentials_from_env_vars() -> None:
+    ns = _parse_cli(
+        *FULL_ARGS, env={_cli.USERNAME_ENV_VAR: "user", _cli.PASSWORD_ENV_VAR: "secret"}
+    )
+    assert (ns.username, ns.password) == ("user", "secret")
+
+
+def test_cli_credentials_default_to_none() -> None:
+    ns = _parse_cli(*FULL_ARGS)
+    assert (ns.username, ns.password) == (None, None)
