@@ -1,7 +1,7 @@
 from argparse import ArgumentParser
 from collections.abc import Sequence
 
-from bluesky_nexus.dispatchers import kafka, zmq
+from bluesky_nexus.dispatchers import kafka, stomp, zmq
 from bluesky_nexus.logger import setup_logging
 
 from . import __version__
@@ -9,6 +9,7 @@ from . import __version__
 DISPATCHERS = {
     "zmq": (zmq, "Receive documents from a ZeroMQ publisher."),
     "kafka": (kafka, "Consume documents from a Kafka topic."),
+    "stomp": (stomp, "Subscribe to a STOMP broker (e.g. blueapi)."),
 }
 
 def build_parser() -> ArgumentParser:

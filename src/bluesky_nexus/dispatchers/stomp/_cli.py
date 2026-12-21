@@ -25,52 +25,45 @@ def validate_port(port: str | int) -> int:
     return parsed_port
 
 
-def build_stomp_parser() -> argparse.ArgumentParser:
-    """Define top-level arguments for the STOMP entrypoint."""
-    parser = argparse.ArgumentParser(
-        description="Bluesky NeXus writer STOMP service entry point.",
-        epilog=(
-            f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set."
-        ),
+def add_cli_args(parser: argparse.ArgumentParser) -> None:
+    """Add STOMP dispatcher args to a ArgumentParser."""
+
+    parser.epilog = (
+        f"Broker credentials are read from ${USERNAME_ENV_VAR} and ${PASSWORD_ENV_VAR}, if set."
     )
+
     parser.add_argument(
         "--topic",
         default=DEFAULT_STOMP_TOPIC,
         help=f"STOMP topic to subscribe to (default: {DEFAULT_STOMP_TOPIC}, as used by blueapi).",
     )
+
     parser.add_argument(
         "root_output_directory",
         type=Path,
         help="Root directory for NeXus files.",
     )
+
     parser.add_argument(
         "stomp_host",
         type=str,
         help="STOMP broker host.",
     )
+
     parser.add_argument(
         "stomp_port",
         type=validate_port,
         help="STOMP broker port (e.g. 61613).",
     )
-    return parser
 
 
-def main() -> None:
-    """Run the CLI entry point for ``python -m bluesky_nexus.dispatchers.stomp``."""
-    parser = build_stomp_parser()
-    args = parser.parse_args()
-
+def run(ns: argparse.Namespace) -> None:
     LOGGER.info("Starting STOMP dispatcher.")
     run_stomp_dispatcher(
-        args.root_output_directory,
-        args.stomp_host,
-        args.stomp_port,
-        args.topic,
+        ns.root_output_directory,
+        ns.stomp_host,
+        ns.stomp_port,
+        ns.topic,
         username=os.environ.get(USERNAME_ENV_VAR),
         password=os.environ.get(PASSWORD_ENV_VAR),
     )
-
-
-if __name__ == "__main__":
-    main()
